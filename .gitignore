@@ -1,0 +1,32 @@
+# ---- 密钥与本地配置 ----
+.env
+.env.*
+!.env.example
+.claude/
+
+# ---- 依赖与构建产物 ----
+node_modules/
+target/
+dist/
+.m2-cache/
+__pycache__/
+
+# ---- 日志与运行数据 ----
+logs/
+*.log
+data/
+
+# ---- 只在本机用的开发资料 ----
+docs/
+eval/
+deploy/
+AGENTS.md
+CLAUDE.md
+
+# ---- IDE ----
+.idea/
+.vscode/
+
+# ---- 与本项目无关的本地目录 ----
+BearCode/
+mindbridge-py/

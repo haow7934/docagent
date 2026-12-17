@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.doc.agent.mapper.SessionMapper">
+
+    <update id="updateLastMessage">
+        UPDATE agent_session
+        <set>
+            last_message_id = #{lastMessageId},
+            <if test="lastTaskId != null">last_task_id = #{lastTaskId},</if>
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <update id="setTitleIfAbsent">
+        UPDATE agent_session
+        SET title = #{title}
+        WHERE id = #{id} AND title IS NULL
+    </update>
+
+    <!-- update_time 是最近一次对话的时间，列表按它排序。改关联不算对话，让它保持原值 -->
+    <update id="setDocument">
+        UPDATE agent_session
+        SET document_id = #{documentId}, update_time = update_time
+        WHERE id = #{id}
+    </update>
+
+</mapper>

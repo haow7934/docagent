@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.doc.agent.mapper.SessionMessageMapper">
+
+    <insert id="insertMessages" useGeneratedKeys="true" keyProperty="messages.id">
+        INSERT INTO agent_session_message
+            (session_id, task_id, role, content, archived_content, reasoning, tool_call_id, tool_name, tool_calls)
+        VALUES
+        <foreach collection="messages" item="message" separator=",">
+            (#{message.sessionId}, #{message.taskId}, #{message.role}, #{message.content},
+             #{message.archivedContent}, #{message.reasoning}, #{message.toolCallId}, #{message.toolName},
+             #{message.toolCalls,typeHandler=com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler})
+        </foreach>
+    </insert>
+
+</mapper>

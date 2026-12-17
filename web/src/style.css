@@ -1,0 +1,321 @@
+/* 清除浏览器默认的内外边距 */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+:root {
+  --brand: #3b5bdb;
+  --brand-strong: color-mix(in srgb, var(--brand), black 20%);
+
+  /* 中性选中/气泡底，避免整块实色 */
+  --ink-soft: #e8ebf0;
+
+  --bg-app: #f7f8fa;
+  --bg-sunken: #f2f3f6;
+  --bg-raised: #ffffff;
+  --bg-hover: #e9ecf1;
+
+  --text-primary: #16181d;
+  --text-secondary: #545b67;
+  --text-muted: #8a909b;
+  /* 品牌色、协作者颜色这类深色底上的文字和图标 */
+  --text-inverse: #ffffff;
+
+  --border: #e3e6eb;
+  --border-strong: #cfd4dc;
+
+  --danger: #d64545;
+  --danger-soft: color-mix(in srgb, var(--danger), white 90%);
+  --warning: #b8863f;
+  --success: #2f9e5b;
+
+  /* Element Plus 的颜色都从上面的变量来，浅色档、深色档按它的算法混白、混黑 */
+  --el-color-primary: var(--brand);
+  --el-color-primary-light-3: color-mix(in srgb, var(--brand), white 30%);
+  --el-color-primary-light-4: color-mix(in srgb, var(--brand), white 40%);
+  --el-color-primary-light-5: color-mix(in srgb, var(--brand), white 50%);
+  --el-color-primary-light-6: color-mix(in srgb, var(--brand), white 60%);
+  --el-color-primary-light-7: color-mix(in srgb, var(--brand), white 70%);
+  --el-color-primary-light-8: color-mix(in srgb, var(--brand), white 80%);
+  --el-color-primary-light-9: color-mix(in srgb, var(--brand), white 90%);
+  --el-color-primary-dark-2: var(--brand-strong);
+
+  --el-color-danger: var(--danger);
+  --el-color-danger-light-3: color-mix(in srgb, var(--danger), white 30%);
+  --el-color-danger-light-5: color-mix(in srgb, var(--danger), white 50%);
+  --el-color-danger-light-7: color-mix(in srgb, var(--danger), white 70%);
+  --el-color-danger-light-8: color-mix(in srgb, var(--danger), white 80%);
+  --el-color-danger-light-9: var(--danger-soft);
+  --el-color-danger-dark-2: color-mix(in srgb, var(--danger), black 20%);
+
+  --el-color-success: var(--success);
+  --el-color-success-light-3: color-mix(in srgb, var(--success), white 30%);
+  --el-color-success-light-5: color-mix(in srgb, var(--success), white 50%);
+  --el-color-success-light-7: color-mix(in srgb, var(--success), white 70%);
+  --el-color-success-light-8: color-mix(in srgb, var(--success), white 80%);
+  --el-color-success-light-9: color-mix(in srgb, var(--success), white 90%);
+  --el-color-success-dark-2: color-mix(in srgb, var(--success), black 20%);
+
+  --el-border-radius-base: 8px;
+  --el-border-radius-small: 6px;
+
+  --el-text-color-primary: var(--text-primary);
+  --el-text-color-regular: var(--text-secondary);
+  --el-text-color-secondary: var(--text-muted);
+  --el-border-color: var(--border);
+  --el-border-color-light: color-mix(in srgb, var(--border), white 25%);
+  --el-border-color-lighter: color-mix(in srgb, var(--border), white 45%);
+  --el-fill-color-blank: var(--bg-raised);
+  --el-fill-color-light: var(--bg-sunken);
+}
+
+/* 让 html, body 和 Vue 的根节点占满全屏 */
+html, body, #app {
+  width: 100%;
+  height: 100%;
+  /* 设置默认字体和背景色 */
+  font-family: 'Helvetica Neue', Helvetica, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', '微软雅黑', Arial, sans-serif;
+  background-color: var(--bg-app);
+  /* 隐藏超出屏幕的部分，防止出现难看的滚动条 */
+  overflow: hidden;
+}
+
+/* 滚动条全站一个样式。粗细和 editor/page.js 里的 SCROLLBAR_WIDTH 一致 */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: 8px;
+}
+
+/* 移除 Element Plus 中超链接的默认下划线 */
+a {
+  text-decoration: none;
+}
+
+.el-select-dropdown__item.is-selected {
+  font-weight: 500;
+}
+
+/* 弹出的面板做成和卡片一样：大圆角、细边框、柔和的阴影。用在 popper-class 上 */
+.el-popper.is-light.card-popper {
+  padding: 0;
+  overflow: hidden;
+  border-color: var(--border);
+  border-radius: 12px;
+  box-shadow: 0 8px 24px color-mix(in srgb, var(--text-primary) 10%, transparent);
+}
+
+/* ---- 多个页面共用的样式 ---- */
+
+/* 产品标志：侧栏左上角，也是对话里 Agent 的头像 */
+.brand-mark {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  color: var(--text-inverse);
+  font-size: 19px;
+  background: var(--brand);
+  border-radius: 10px;
+  box-shadow: 0 5px 12px color-mix(in srgb, var(--brand) 20%, transparent);
+}
+
+/* 标题旁的数量 */
+.count-badge {
+  min-width: 22px;
+  padding: 2px 6px;
+  color: var(--text-muted);
+  font-size: 11px;
+  text-align: center;
+  background: var(--bg-hover);
+  border-radius: 10px;
+}
+
+/* 列表为空时的提示 */
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 44px 12px;
+  color: var(--text-muted);
+  font-size: 12px;
+  text-align: center;
+}
+
+.empty-state > .el-icon {
+  font-size: 24px;
+}
+
+.empty-state button {
+  padding: 4px 0;
+  color: var(--text-primary);
+  font: inherit;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+}
+
+/* 中间和右侧的标题栏：文档库、编辑器、AI 助手，高度一样，连成一条。按钮一律无边框 */
+.pane-header {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  height: 56px;
+  background: var(--bg-raised);
+  border-bottom: 1px solid var(--border);
+}
+
+.pane-header .el-button.is-text {
+  height: 32px;
+  min-width: 32px;
+  margin-left: 0;
+  padding: 0 8px;
+  border-radius: 8px;
+  --el-button-hover-bg-color: var(--bg-hover);
+  --el-button-active-bg-color: var(--bg-hover);
+}
+
+.pane-header .el-button.is-text:not(.el-button--primary) {
+  color: var(--text-secondary);
+}
+
+.pane-header .el-button.is-text:not(.el-button--primary):hover {
+  color: var(--text-primary);
+}
+
+.pane-header .el-button.is-text > .el-icon {
+  font-size: 16px;
+}
+
+/* 回车发送：有内容时亮起 */
+.send-btn {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  color: var(--text-muted);
+  font-size: 18px;
+  background: transparent;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: 0.15s ease;
+}
+
+.send-btn.active {
+  color: var(--text-inverse);
+  background: var(--brand);
+}
+
+/* 对话里等用户处理的卡片：审批、提问 */
+.prompt-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px 16px;
+  background: var(--bg-raised);
+  border: 1px solid var(--border-strong);
+  border-radius: 12px;
+  outline: none;
+}
+
+.prompt-card-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  color: var(--text-primary);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.prompt-card-head .el-icon {
+  flex: none;
+  margin-top: 3px;
+  color: var(--brand);
+  font-size: 16px;
+}
+
+.prompt-card-options {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.prompt-card-option {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  width: 100%;
+  padding: 7px 10px;
+  color: var(--text-secondary);
+  font-size: 14px;
+  line-height: 1.5;
+  text-align: left;
+  background: transparent;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: 0.15s ease;
+}
+
+.prompt-card-option .option-index {
+  flex: none;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* 登录、注册页 */
+.auth-page {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100vh;
+  background: var(--bg-sunken);
+}
+
+.auth-card {
+  width: 420px;
+  padding: 20px 30px;
+  border-radius: 12px;
+}
+
+.auth-logo {
+  margin-bottom: 10px;
+  color: var(--brand);
+  font-size: 24px;
+  font-weight: 500;
+  text-align: center;
+}
+
+.auth-title {
+  margin-bottom: 25px;
+  color: var(--text-primary);
+  font-size: 18px;
+  text-align: center;
+}
+
+.auth-submit {
+  width: 100%;
+  margin-top: 10px;
+}
+
+.auth-footer {
+  margin-top: 16px;
+  font-size: 14px;
+  text-align: center;
+}
+
+.auth-footer a {
+  color: var(--brand);
+}
