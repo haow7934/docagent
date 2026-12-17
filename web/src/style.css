@@ -1,0 +1,92 @@
+/* 清除浏览器默认的内外边距 */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+:root {
+  --brand: #3b5bdb;
+  --brand-strong: #2f49af;
+  --brand-soft: #ebeffb;
+  --brand-border: #c4cef4;
+
+  /* 中性选中/气泡底，避免整块实色 */
+  --ink-soft: #e8ebf0;
+
+  --bg-app: #f7f8fa;
+  --bg-sunken: #f2f3f6;
+  --bg-raised: #ffffff;
+  --bg-hover: #e9ecf1;
+
+  --text-primary: #16181d;
+  --text-secondary: #545b67;
+  --text-muted: #8a909b;
+
+  --border: #e3e6eb;
+  --border-strong: #cfd4dc;
+
+  --danger: #d64545;
+  --danger-soft: #fbecec;
+  --warning: #b8863f;
+  --success: #2f9e5b;
+
+  /* Element Plus 的主色和浅色档跟着 --brand，按 Element Plus 的算法混白、混黑 */
+  --el-color-primary: #3b5bdb;
+  --el-color-primary-light-3: #768ce6;
+  --el-color-primary-light-4: #899de9;
+  --el-color-primary-light-5: #9dadee;
+  --el-color-primary-light-6: #b1bdf1;
+  --el-color-primary-light-7: #c4cef4;
+  --el-color-primary-light-8: #d8def8;
+  --el-color-primary-light-9: #ebeffb;
+  --el-color-primary-dark-2: #2f49af;
+
+  --el-color-danger: #d64545;
+  --el-color-danger-light-3: #e27d7d;
+  --el-color-danger-light-5: #eba2a2;
+  --el-color-danger-light-7: #f3c7c7;
+  --el-color-danger-light-8: #f7dada;
+  --el-color-danger-light-9: #fbecec;
+  --el-color-danger-dark-2: #ab3737;
+
+  --el-color-success: #2f9e5b;
+  --el-color-success-light-3: #6dbb8c;
+  --el-color-success-light-5: #97cfad;
+  --el-color-success-light-7: #c1e2ce;
+  --el-color-success-light-8: #d5ecde;
+  --el-color-success-light-9: #eaf5ef;
+  --el-color-success-dark-2: #267e49;
+
+  --el-border-radius-base: 8px;
+  --el-border-radius-small: 6px;
+
+  --el-text-color-primary: #16181d;
+  --el-text-color-regular: #545b67;
+  --el-text-color-secondary: #8a909b;
+  --el-border-color: #e3e6eb;
+  --el-border-color-light: #e9ecf0;
+  --el-border-color-lighter: #f0f2f5;
+  --el-fill-color-blank: #ffffff;
+  --el-fill-color-light: #f2f3f6;
+}
+
+/* 让 html, body 和 Vue 的根节点占满全屏 */
+html, body, #app {
+  width: 100%;
+  height: 100%;
+  /* 设置默认字体和背景色 */
+  font-family: 'Helvetica Neue', Helvetica, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', '微软雅黑', Arial, sans-serif;
+  background-color: var(--bg-app);
+  /* 隐藏超出屏幕的部分，防止出现难看的滚动条 */
+  overflow: hidden;
+}
+
+/* 移除 Element Plus 中超链接的默认下划线 */
+a {
+  text-decoration: none;
+}
+
+.el-select-dropdown__item.is-selected {
+  font-weight: 500;
+}

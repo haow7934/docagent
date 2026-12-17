@@ -1,0 +1,189 @@
+server:
+  port: ${SERVER_PORT:8080}
+  address: ${SERVER_ADDRESS:0.0.0.0}
+  servlet:
+    context-path: /
+
+spring:
+  # 本地跑时从 .env 补齐配置，按 properties 解析（.env 不是 Spring 认识的后缀）。
+  # 真实环境变量优先级高于它，容器里注入的值照旧覆盖。
+  # .env 里待填的键必须注释掉而不是留空——空串是"已解析"，会盖掉下面这些默认值。
+  #
+  # .env 统一放在仓库根目录。两条路径是因为它相对进程工作目录：IDE 起进程时工作目录
+  # 可能是仓库根，也可能是 api/，两处都找一遍，省得配置静默失效而只在下游报一个看不出原因的错。
+  config:
+    import:
+      - optional:file:.env[.properties]
+      - optional:file:../.env[.properties]
+  application:
+    name: DocAgent
+  main:
+    allow-bean-definition-overriding: false
+
+  datasource:
+    url: jdbc:mysql://${MYSQL_HOST:localhost}:${MYSQL_PORT:3306}/${MYSQL_DATABASE:docagent}?useUnicode=true&characterEncoding=utf-8&useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true
+    username: ${MYSQL_USERNAME:root}
+    password: ${MYSQL_PASSWORD:}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    hikari:
+      maximum-pool-size: ${MYSQL_POOL_MAX_SIZE:8}
+      minimum-idle: ${MYSQL_POOL_MIN_IDLE:1}
+      idle-timeout: 30000
+      max-lifetime: 300000
+      connection-timeout: 10000
+
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:}
+      database: ${REDIS_DATABASE:0}
+      timeout: 10000
+      lettuce:
+        pool:
+          max-active: 16
+          max-wait: -1
+          max-idle: 8
+          min-idle: 0
+
+  rabbitmq:
+    host: ${RABBITMQ_HOST:localhost}
+    port: ${RABBITMQ_PORT:5672}
+    username: ${RABBITMQ_USERNAME:admin}
+    password: ${RABBITMQ_PASSWORD:}
+    virtual-host: ${RABBITMQ_VHOST:/}
+    listener:
+      simple:
+        concurrency: 1
+        max-concurrency: 10
+        prefetch: 1
+        auto-startup: true
+        default-requeue-rejected: true
+        missing-queues-fatal: false
+
+  servlet:
+    multipart:
+      enabled: true
+      max-file-size: 1024MB
+      max-request-size: 1024MB
+
+mybatis-plus:
+  mapper-locations: classpath:mapper/**/*.xml
+  type-aliases-package: com.doc.user.entity,com.doc.documentservice.entity
+  configuration:
+    map-underscore-to-camel-case: true
+    # 走 slf4j 而不是直接打 stdout：StdOutImpl 绕过日志框架，每条 SQL 连同结果集
+    # 无条件刷屏，关不掉也过滤不了。走 slf4j 之后 SQL 落在 DEBUG 级，默认不出现，
+    # 要看时把对应 mapper 包调成 debug 即可。
+    log-impl: org.apache.ibatis.logging.slf4j.Slf4jImpl
+
+minio:
+  endpoint: ${MINIO_ENDPOINT:http://localhost:9000}
+  access-key: ${MINIO_ACCESS_KEY:docagentadmin}
+  secret-key: ${MINIO_SECRET_KEY:}
+
+ai:
+  # Agent 读写文档都经协同服务：直接写库会被打开着的编辑器回存覆盖，
+  # 直接读库则会读到尚未回存的旧内容。
+  collab:
+    url: ${COLLAB_URL:http://localhost:1234}
+    # 协同端口浏览器要连所以是暴露的，而 /ai/* 能改任何有读权限的文档。
+    # 两侧必须一致（collab-server 读 COLLAB_AI_SECRET），留空则 /ai/* 全部拒绝。
+    secret: ${COLLAB_AI_SECRET:}
+  agent:
+    # 请求里没指定模型时用它，必须是 ai.models 里的一个键。
+    default-model: deepseek-flash
+    # 一个 run 最多跑几轮：到了之后那一轮不再给工具，让模型收尾。
+    max-iterations: 50
+    # 同一个工具用同样的参数连续失败几次之后，模型再发它就不执行，结果里提示换方法，运行继续；
+    # 被拦下过还原样再发，这一轮跑完就停。为 2 时：第 1、2 次执行，第 3 次拦下提示，第 4 次结束。
+    max-same-call-failures: 2
+    # 同时运行的任务数，多出来的排队。并发多了模型接口的限流会更常见。
+    max-concurrent-tasks: 4
+    # 最多排队几个任务，再多就拒绝：任务以 queue_full 结束，前端提示稍后再发。
+    max-queued-tasks: 16
+    # 执行工具调用的线程数，所有任务共用；排队上限 64，排满了的调用不执行，作为报错交回。
+    tool-pool-size: 8
+    # 一次读取的字数上限。模型靠逐字引用读到的文本来定位改动，
+    # 所以窗口只在这里裁一次——网关再裁一刀会让引用对不上原文。
+    # 必须小于 max-tool-result-chars；web_fetch 的单次上限写在它的参数注解上，也是 4000。
+    document-read-max-chars: 4000
+    max-tool-result-chars: 5000
+    # 压缩：量的是即将发出去的那个请求，不是这个 run 累计花了多少。
+    # 链到窗口的 compact-at-ratio 先做小压缩，压不到 compact-target-ratio 以下再做大压缩（折成摘要）；
+    # 用户离开 offload-after-ms 再回来，新任务开始时也先做一次小压缩。
+    context-window-tokens: 400000
+    compact-at-ratio: 0.9
+    compact-target-ratio: 0.8
+    offload-after-ms: 86400000
+    # 小压缩：data 超过 offload-min-chars 的工具结果，最近 offload-keep-rounds 轮不动，
+    # 到第 offload-excerpt-rounds 轮留开头和结尾，更早的只留占位；原文进存档列。
+    offload-min-chars: 300
+    offload-keep-rounds: 5
+    offload-excerpt-rounds: 10
+    # Deliberately low, so the estimate overstates and folds early.
+    chars-per-token: 1.5
+    # 子 agent：一次 subagent 调用起一个用完即弃的循环，读文档的开销留在它自己
+    # 的上下文里。max-concurrent 拦的是同时打模型的并发数，也顺带保证 tool-pool
+    # 不会被几个几十秒的子任务占满。
+    # 只按轮数限：读过的原文下一轮就被丢弃，链是常数级，所以轮数放宽到够把一篇长文翻完。
+    subagent:
+      max-rounds: 100
+      max-concurrent: 3
+  # 联网搜索（tavily_search）和网页读取（tavily_extract）走同一个 Tavily MCP 连接，首次调用时才建立：
+  # 未配置只影响这两个工具，不影响启动和测试。
+  # 线上：streamable-url=https://mcp.tavily.com/mcp/?tavilyApiKey=<key>（免费 1000 次/月）
+  # 本地：command、args 用 stdio 启动一个提供同名工具的 MCP 服务（args 用逗号分隔）
+  mcp:
+    request-timeout-seconds: 20
+    search:
+      streamable-url: ${SEARCH_MCP_STREAMABLE_URL:}
+      command: ${SEARCH_MCP_COMMAND:}
+      args: ${SEARCH_MCP_ARGS:}
+  # 可选的模型，都走 OpenAI 协议（openai-java）。键是发给厂商的模型名，也是任务和
+  # 前端里用的模型代号；含点的键要写成 "[...]"，否则 Spring 会按点拆成嵌套属性。
+  # 配了 api-key 的才可用，没配的在模型列表里显示为不可用。
+  # base-url 是 openai-java 的写法：SDK 在后面直接拼 /chat/completions，版本前缀要写进来。
+  models:
+    deepseek-flash:
+      name: DeepSeek V4.1 Flash
+      api-key: ${DEEPSEEK_API_KEY:}
+      base-url: ${DEEPSEEK_BASE_URL:https://api.deepseek.com}
+    "[qwen3.8-max]":
+      name: Qwen3.8 Max
+      api-key: ${DASHSCOPE_API_KEY:}
+      base-url: ${DASHSCOPE_BASE_URL:https://dashscope.aliyuncs.com/compatible-mode/v1}
+    gpt-6-luna:
+      name: GPT-6 Luna
+      api-key: ${OPENAI_API_KEY:}
+      base-url: ${OPENAI_BASE_URL:https://api.openai.com/v1}
+
+custom:
+  jwt:
+    secret: ${JWT_SECRET:}
+  # 是否开放注册。本地开发默认开放；docker compose 部署默认关闭
+  registration-enabled: ${REGISTRATION_ENABLED:true}
+
+springdoc:
+  api-docs:
+    path: /api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: when_authorized
+
+logging:
+  level:
+    com.doc: info
+    org.springframework.security: info
+  # 同时写文件：agent 的逐轮用量是一条随时间展开的曲线，控制台滚过去就没了，
+  # 而判断缓存有没有被写坏，要看的正是相邻两轮之间的关系。
+  file:
+    name: ${LOG_FILE:logs/docAgent.log}

@@ -1,0 +1,23 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "api",
+      "runtimeExecutable": "C:\\Program Files\\Git\\bin\\bash.exe",
+      "runtimeArgs": ["-c", "cd api && ./mvnw spring-boot:run"],
+      "port": 8080
+    },
+    {
+      "name": "collab",
+      "runtimeExecutable": "C:\\Program Files\\Git\\bin\\bash.exe",
+      "runtimeArgs": ["-c", "cd collab-server && npm start"],
+      "port": 1234
+    },
+    {
+      "name": "web",
+      "runtimeExecutable": "C:\\Program Files\\Git\\bin\\bash.exe",
+      "runtimeArgs": ["-c", "cd web && npm run dev"],
+      "port": 5173
+    }
+  ]
+}
